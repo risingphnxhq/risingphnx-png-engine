@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoldWords PNG Engine</title>
+
+<style>
+body{
+  background:#0b0b0d;
+  color:white;
+  font-family:Arial, sans-serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:20px;
+}
+
+.controls{
+  width:400px;
+  margin-bottom:20px;
+}
+
+textarea{
+  width:100%;
+  height:120px;
+  padding:10px;
+  font-size:16px;
+  margin-bottom:10px;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  background:#d4af37;
+  border:none;
+  color:black;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+canvas{
+  border:1px solid #222;
+}
+</style>
+</head>
+
+<body>
+
+<div class="controls">
+  <textarea id="quote">Discipline today beats regret tomorrow.</textarea>
+  <button onclick="generate()">Generate PNG</button>
+  <button onclick="download()">Download PNG</button>
+</div>
+
+<canvas id="canvas" width="1080" height="1080"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const bg = new Image();
+bg.src = "bg.jpg"; // optional
+
+const logo = new Image();
+logo.src = "logo.png";
+
+function drawBackground(){
+  if(bg.complete){
+    ctx.drawImage(bg,0,0,1080,1080);
+  }else{
+    // fallback gradient
+    const grad = ctx.createLinearGradient(0,0,0,1080);
+    grad.addColorStop(0,"#0b0b0d");
+    grad.addColorStop(1,"#1a1a1f");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,1080,1080);
+  }
+}
+
+function drawText(text){
+  ctx.fillStyle = "#d4af37";
+  ctx.textAlign = "center";
+
+  ctx.font = "bold 60px serif";
+
+  const words = text.split(" ");
+  let lines = [];
+  let currentLine = "";
+
+  words.forEach(word=>{
+    const testLine = currentLine + word + " ";
+    const width = ctx.measureText(testLine).width;
+
+    if(width > 800){
+      lines.push(currentLine);
+      currentLine = word + " ";
+    } else {
+      currentLine = testLine;
+    }
+  });
+
+  lines.push(currentLine);
+
+  let y = 450;
+
+  lines.forEach(line=>{
+    ctx.fillText(line.trim(),540,y);
+    y += 80;
+  });
+}
+
+function drawQuotes(){
+  ctx.fillStyle="#d4af37";
+  ctx.font="80px serif";
+  ctx.fillText("“",540,300);
+  ctx.fillText("”",540,800);
+}
+
+function drawLogo(){
+  if(logo.complete){
+    ctx.drawImage(logo,440,850,200,200);
+  }
+}
+
+function generate(){
+  ctx.clearRect(0,0,1080,1080);
+
+  drawBackground();
+  drawQuotes();
+
+  const text = document.getElementById("quote").value;
+  drawText(text);
+
+  drawLogo();
+}
+
+function download(){
+  const link = document.createElement("a");
+  link.download = "goldwords.png";
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+// auto-generate on load
+setTimeout(generate,500);
+</script>
+
+</body>
+</html> 
